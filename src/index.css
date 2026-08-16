@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-narrative: #FFFFFF;
+    --ink-narrative: #1A1A1A;
+    --accent-bronze: #8B5A2B;
+    --accent-navy: #2C3E50;
+    --callout-bg: #F6F5F2;
+    --art-bg: #0A0A0A;
+    --art-text: #FFFFFF;
+    --gold-accent: #D4AF37;
+  }
+
+  html {
+    background-color: #FFFFFF;
+    color: #1A1A1A;
+    font-family: 'Merriweather', Georgia, serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #1A1A1A;
+    margin: 0;
+    padding: 0;
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+/* Typography Specific Classes */
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-serif, .font-body {
+  font-family: 'Merriweather', Georgia, serif;
+}
+
+.font-trajan, .font-subheading {
+  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', Times, serif;
+}
+
+.font-mono {
+  font-family: 'Space Mono', monospace;
+}
+
+/* 1. Strict Heading Hierarchy (Playfair Display 400, 34px, letter-spacing 0.05em-0.1em) */
+.chapter-content-section h1,
+.chapter-content-section h2,
+.chapter-content-section h3,
+.chapter-content-section h4 {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 34px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.06em !important;
+  color: #1A1A1A !important;
+  margin-bottom: 1rem !important;
+}
+
+/* 2. Subheadings (Trajan Pro / Cinzel, 18px-20px, 0.15em uppercase, #8B5A2B) */
+.subheading,
+.field-focus,
+.section-label,
+.chapter-meta-label {
+  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', Times, serif;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #8B5A2B;
+  display: block;
+}
+
+/* 3. Body Text (Merriweather 1.1rem, line-height 1.8, Justified with hyphenation) */
+p {
+  text-align: justify;
+  hyphens: auto;
+  margin-bottom: 1.5rem;
+}
+
+.lead-paragraph {
+  font-size: 1.18rem;
+  line-height: 1.85;
+  color: #111111;
+  margin-bottom: 2rem;
+}
+
+.drop-cap-editorial {
+  float: left;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 4.6rem;
+  line-height: 0.8;
+  padding-right: 0.75rem;
+  padding-top: 0.2rem;
+  font-weight: 400;
+  color: #8B5A2B;
+}
+
+/* Custom Em-dash Outline Bullet Lists */
+.outline-list {
+  list-style: none;
+  margin: 1.8rem 0 2.2rem 0;
+  padding-left: 0;
+}
+
+.outline-list li {
+  position: relative;
+  padding-left: 2rem;
+  margin-bottom: 1rem;
+  text-align: justify;
+}
+
+.outline-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #8B5A2B;
+  font-weight: bold;
+}
+
+/* Distinct Ancient Echoes & Thought Experiment Callouts */
+.callout-box-distinct {
+  margin: 2.5rem 0;
+  padding: 1.8rem 2rem;
+  border-left: 3px solid #8B5A2B;
+  background-color: #F6F5F2;
+  break-inside: avoid;
+}
+
+.callout-box-distinct .callout-header-label {
+  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', serif;
+  font-size: 16px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #8B5A2B;
+  margin-bottom: 0.6rem;
+  display: block;
+  font-weight: bold;
+}
+
+/* Dedicated Sacred Geometry Chapter Art Pages */
+.art-page-section {
+  position: relative;
+  background-color: #0A0A0A !important;
+  color: #FFFFFF !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  overflow: hidden;
+  page-break-before: always;
+  page-break-after: always;
+  break-before: page;
+  break-after: page;
+}
+
+.art-page-section svg.sacred-geometry-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140%;
+  height: 140%;
+  max-width: 900px;
+  max-height: 900px;
+  opacity: 0.065;
+  pointer-events: none;
+  z-index: 1;
+  stroke: #FFFFFF;
+  fill: none;
+}
+
+.art-page-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.art-page-inner .watermark-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 140px;
+  line-height: 1;
+  font-weight: 400;
+  color: #FFFFFF;
+  opacity: 0.15;
+  margin-bottom: 0.2rem;
+  display: block;
+  letter-spacing: -0.02em;
+}
+
+.art-page-inner h2 {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 34px !important;
+  color: #FFFFFF !important;
+  letter-spacing: 0.08em !important;
+  margin-bottom: 1.2rem !important;
+  line-height: 1.25 !important;
+  text-transform: none;
+}
+
+.art-page-inner .art-field-focus {
+  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', serif;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D4AF37 !important;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+/* Print Optimization */
+@page {
+  size: A4 portrait;
+  margin: 1.5cm 2cm;
+
+  @bottom-center {
+    content: "— " counter(page) " —";
+    font-family: 'Merriweather', serif;
+    font-size: 9pt;
+    color: #666666;
+  }
+}
+
+@page :first {
+  @bottom-center {
+    content: "";
+  }
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  body {
+    background-color: #FFFFFF !important;
+    color: #1A1A1A !important;
+  }
+
+  .print\\:hidden,
+  .no-print {
+    display: none !important;
+  }
+
+  .art-page-section,
+  .title-page-section,
+  .part-divider-section {
+    page-break-before: always !important;
+    page-break-after: always !important;
+    break-before: page !important;
+    break-after: page !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    box-sizing: border-box !important;
+    background-color: #0A0A0A !important;
+    color: #FFFFFF !important;
+  }
+
+  .chapter-content-section {
+    page-break-before: always !important;
+    break-before: page !important;
+    background-color: #FFFFFF !important;
+  }
+
+  .callout-box-distinct,
+  .chapter-synthesis-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+}

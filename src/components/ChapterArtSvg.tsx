@@ -1253,7 +1253,7 @@ export const ChapterArtSvg: React.FC<ChapterArtSvgProps> = ({
 
           {/* Labels */}
           <text x="200" y="35" fill={textMuted} fontSize="9" fontFamily="monospace" textAnchor="middle" letterSpacing="0.1em">LARGE-SCALE STRUCTURE: TOROIDAL FILAMENT TOPOLOGY</text>
-          <text x="200" y="370" fill={textFill} fontSize="9.5" fontFamily="serif" fontStyle="italic" textAnchor="middle">Cosmic Genus Statistic: G(ν) = -1/(8π²) (1-ν²) e^{-ν²/2}</text>
+          <text x="200" y="370" fill={textFill} fontSize="9.5" fontFamily="serif" fontStyle="italic" textAnchor="middle">Cosmic Genus Statistic: G(ν) = -1/(8π²) (1-ν²) e^(-ν²/2)</text>
         </svg>
       );
 

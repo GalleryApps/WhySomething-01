@@ -19,7 +19,6 @@ export interface Chapter {
     paragraphs: string[];
   }[];
   callouts?: CalloutBox[];
-  conclusion?: string;
 }
 
 export interface BookPart {

@@ -34,14 +34,30 @@ export const FloatingControls: React.FC = () => {
   };
 
   const handleDownloadHtml = () => {
-    // Clone document to prepare clean export
+    // Clone document to prepare clean standalone export
     const clone = document.documentElement.cloneNode(true) as HTMLElement;
     
-    // Remove floating controls from export
+    // Remove floating controls and non-essential UI from export
     const floatingControls = clone.querySelector('aside[aria-label="Print and export controls"]');
     if (floatingControls) {
       floatingControls.remove();
     }
+
+    // Remove client scripts to prevent offline execution warnings
+    const scripts = clone.querySelectorAll('script');
+    scripts.forEach((s) => s.remove());
+
+    // Ensure all active stylesheets & computed styles are embedded inside <head>
+    const head = clone.querySelector('head') || clone.insertBefore(document.createElement('head'), clone.firstChild);
+    
+    // Copy any runtime styles from document.head
+    document.querySelectorAll('style').forEach((styleEl) => {
+      if (styleEl.textContent) {
+        const styleCopy = document.createElement('style');
+        styleCopy.textContent = styleEl.textContent;
+        head.appendChild(styleCopy);
+      }
+    });
 
     const docHtml = `<!DOCTYPE html>\n` + clone.outerHTML;
     const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });

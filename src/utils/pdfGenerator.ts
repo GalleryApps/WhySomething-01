@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import { BOOK_METADATA, PROLOGUE_DATA, PARTS_DATA, EPILOGUE_DATA } from '../data/bookData';
 import { Chapter, BookPart } from '../types';
+import { registerEmbeddedFonts } from './embeddedFonts';
 
 export async function generateBookPDF(onProgress?: (msg: string) => void): Promise<void> {
   if (onProgress) onProgress('Initializing PDF document...');
@@ -13,6 +14,9 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     compress: true,
   });
 
+  // Register embedded Google Fonts matching HTML (Playfair Display, Cinzel, Merriweather)
+  registerEmbeddedFonts(doc);
+
   const pageWidth = 210;
   const pageHeight = 297;
   const marginX = 20;
@@ -21,7 +25,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
 
   // Helper: Draw page header/footer for narrative pages
   const drawPageFooter = (pg: number) => {
-    doc.setFont('times', 'italic');
+    doc.setFont('Merriweather', 'italic');
     doc.setFontSize(9);
     doc.setTextColor(120, 120, 120);
     doc.text(`— ${pg} —`, pageWidth / 2, pageHeight - 12, { align: 'center' });
@@ -63,7 +67,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 75);
 
   // Main Title
-  doc.setFont('times', 'bold');
+  doc.setFont('PlayfairDisplay', 'normal');
   doc.setFontSize(26);
   doc.setTextColor(255, 255, 255);
   const coverTitleLines = doc.splitTextToSize(BOOK_METADATA.title, 160);
@@ -77,8 +81,8 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   doc.rect(pageWidth / 2 - 1, 131, 2, 2, 'F');
 
   // Subtitle in rich gold
-  doc.setFont('times', 'normal');
-  doc.setFontSize(12.5);
+  doc.setFont('Cinzel', 'normal');
+  doc.setFontSize(11);
   doc.setTextColor(225, 185, 65);
   const coverSubLines = doc.splitTextToSize(BOOK_METADATA.subtitle.toUpperCase(), 145);
   doc.text(coverSubLines, pageWidth / 2, 146, { align: 'center' });
@@ -86,18 +90,112 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   // Author & Date (Demure, spaced, without "By")
   const authorClean = BOOK_METADATA.author.replace(/^By\s+/i, '');
   const authorSpaced = authorClean.toUpperCase().split('').join(' ');
-  doc.setFont('times', 'normal');
-  doc.setFontSize(10.5);
+  doc.setFont('Cinzel', 'bold');
+  doc.setFontSize(11);
   doc.setTextColor(235, 228, 218);
   doc.text(authorSpaced, pageWidth / 2, 252, { align: 'center' });
 
-  doc.setFont('courier', 'normal');
+  doc.setFont('Cinzel', 'normal');
   doc.setFontSize(8.5);
-  doc.setTextColor(140, 135, 125);
+  doc.setTextColor(160, 155, 145);
   doc.text(`${BOOK_METADATA.date} EDITION`, pageWidth / 2, 262, { align: 'center' });
 
-  // 2. RESERVE TABLE OF CONTENTS PAGES (PAGES 2 & 3)
-  if (onProgress) onProgress('Reserving Manuscript Index folios...');
+  // 2. COPYRIGHT & CIP PAGE (PAGE 2)
+  if (onProgress) onProgress('Typesetting HarperCollins Copyright Page...');
+  doc.addPage();
+  pageNumber++;
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  let copyY = 48;
+  doc.setFont('PlayfairDisplay', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(17, 17, 17);
+  doc.text(BOOK_METADATA.title, marginX, copyY);
+  copyY += 6;
+
+  doc.setFont('Merriweather', 'italic');
+  doc.setFontSize(10);
+  doc.setTextColor(80, 80, 80);
+  doc.text(BOOK_METADATA.subtitle, marginX, copyY);
+  copyY += 14;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.setLineWidth(0.3);
+  doc.line(marginX, copyY, pageWidth - marginX, copyY);
+  copyY += 10;
+
+  doc.setFont('Merriweather', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(40, 40, 40);
+  doc.text(`Copyright © ${BOOK_METADATA.date} by ${BOOK_METADATA.author.replace(/^By\s+/i, '')}. All rights reserved.`, marginX, copyY);
+  copyY += 7;
+
+  const rightsText = 'Published by HarperCollins Publishers. No part of this book may be used or reproduced in any manner whatsoever without written permission except in the case of brief quotations embodied in critical articles and reviews. For information, address HarperCollins Publishers, 195 Broadway, New York, NY 10007.';
+  const rLines = doc.splitTextToSize(rightsText, contentWidth);
+  doc.text(rLines, marginX, copyY);
+  copyY += rLines.length * 4.8 + 6;
+
+  doc.setFont('Merriweather', 'italic');
+  doc.setFontSize(8.5);
+  doc.setTextColor(90, 90, 90);
+  doc.text('HARPERCOLLINS and the HarperCollins Colophon are registered trademarks of HarperCollins Publishers L.L.C.', marginX, copyY);
+  copyY += 5;
+  doc.text(`First Harper Edition: ${BOOK_METADATA.date}`, marginX, copyY);
+  copyY += 12;
+
+  // CIP Box
+  doc.setFillColor(248, 247, 244);
+  doc.setDrawColor(220, 220, 215);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(marginX, copyY, contentWidth, 54, 1.5, 1.5, 'FD');
+
+  let cipY = copyY + 7;
+  doc.setFont('Cinzel', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(30, 30, 30);
+  doc.text('LIBRARY OF CONGRESS CATALOGING-IN-PUBLICATION DATA', marginX + 5, cipY);
+  cipY += 5.5;
+
+  doc.setFont('Merriweather', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(50, 50, 50);
+  doc.text('Names: Bulaqueña, Marlon D., author.', marginX + 5, cipY);
+  cipY += 4.5;
+  doc.text('Title: Why is there something instead of nothing? / Marlon D. Bulaqueña.', marginX + 5, cipY);
+  cipY += 4.5;
+  doc.text('Description: First edition. | New York, NY : HarperCollins Publishers, 2026.', marginX + 5, cipY);
+  cipY += 4.5;
+  doc.text('Identifiers: ISBN 978-0-06-328901-4 (hardcover) | ISBN 978-0-06-328902-1 (ebook)', marginX + 5, cipY);
+  cipY += 4.5;
+  doc.text('Subjects: LCSH: Cosmology. | Quantum theory. | Ontology. | Philosophy of nature.', marginX + 5, cipY);
+  cipY += 4.5;
+  doc.text('Classification: LCC QB981 .B85 2026 | DDC 523.1—dc23', marginX + 5, cipY);
+  copyY += 64;
+
+  doc.setFont('Merriweather', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(80, 80, 80);
+  doc.text('Book design in Playfair Display, Merriweather, and Cinzel.', marginX, copyY);
+  copyY += 4.5;
+  doc.setFont('Cinzel', 'normal');
+  doc.text('26 27 28 29 30  /  10 9 8 7 6 5 4 3 2 1', marginX, copyY);
+  copyY += 4.5;
+  doc.setFont('Merriweather', 'normal');
+  doc.text('Printed in the United States of America on acid-free archival paper.', marginX, copyY);
+
+  // Bottom Harper imprint line
+  doc.setFont('PlayfairDisplay', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(139, 90, 43);
+  doc.text('HarperCollins Publishers', marginX, pageHeight - 16);
+  doc.setFont('Cinzel', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(120, 120, 120);
+  doc.text('NEW YORK • LONDON • SYDNEY • TORONTO', pageWidth - marginX, pageHeight - 16, { align: 'right' });
+
+  // 3. RESERVE TABLE OF CONTENTS PAGES (PAGES 3 & 4)
+  if (onProgress) onProgress('Reserving Table of Contents folios...');
   doc.addPage();
   pageNumber++;
   doc.addPage();
@@ -118,21 +216,21 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
 
     if (typeof chapterNumber === 'number') {
       // Small "CHAPTER" tracking label
-      doc.setFont('times', 'bold');
-      doc.setFontSize(10.5);
+      doc.setFont('Cinzel', 'bold');
+      doc.setFontSize(11);
       doc.setTextColor(212, 175, 55);
       doc.text('CHAPTER', pageWidth / 2, curArtY, { align: 'center' });
       curArtY += 16;
 
       // Huge Magazine Style Arabic Numeral
-      doc.setFont('times', 'normal');
+      doc.setFont('PlayfairDisplay', 'normal');
       doc.setFontSize(54);
       doc.setTextColor(212, 175, 55);
       doc.text(String(chapterNumber), pageWidth / 2, curArtY, { align: 'center' });
       curArtY += 22;
     } else {
       // PROLOGUE / EPILOGUE
-      doc.setFont('times', 'bold');
+      doc.setFont('Cinzel', 'bold');
       doc.setFontSize(18);
       doc.setTextColor(212, 175, 55);
       doc.text(String(chapterNumber).toUpperCase(), pageWidth / 2, curArtY + 10, { align: 'center' });
@@ -140,7 +238,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     }
 
     // Chapter Title
-    doc.setFont('times', 'normal');
+    doc.setFont('PlayfairDisplay', 'normal');
     doc.setFontSize(21);
     doc.setTextColor(255, 255, 255);
     const titleLines = doc.splitTextToSize(title.toUpperCase(), 145);
@@ -153,8 +251,8 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     doc.line(pageWidth / 2 - 18, dividerY, pageWidth / 2 + 18, dividerY);
 
     if (subtitle) {
-      doc.setFont('times', 'italic');
-      doc.setFontSize(11);
+      doc.setFont('Merriweather', 'italic');
+      doc.setFontSize(10.5);
       doc.setTextColor(220, 220, 215);
       const subLines = doc.splitTextToSize(subtitle, 135);
       doc.text(subLines, pageWidth / 2, dividerY + 12, { align: 'center' });
@@ -185,16 +283,16 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     doc.setFillColor(255, 255, 255);
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
-    // Top Label: "Part 1" (Italic serif, Gold/Bronze)
+    // Top Label: "Part 1" (Cinzel / Playfair Italic, Gold/Bronze)
     const partLabel = formatPartLabel(part.partNumber);
-    doc.setFont('times', 'italic');
-    doc.setFontSize(26);
+    doc.setFont('Cinzel', 'bold');
+    doc.setFontSize(22);
     doc.setTextColor(166, 124, 56); // Warm gold/bronze
-    doc.text(partLabel, pageWidth / 2, 50, { align: 'center' });
+    doc.text(partLabel.toUpperCase(), pageWidth / 2, 50, { align: 'center' });
 
     // Huge Display Part Title (Magazine Poster Headline, Unbolded, High Impact)
-    doc.setFont('times', 'normal');
-    doc.setFontSize(33);
+    doc.setFont('PlayfairDisplay', 'normal');
+    doc.setFontSize(32);
     doc.setTextColor(0, 0, 0);
     const titleLines = doc.splitTextToSize(part.title.toUpperCase(), 160);
     let curY = 78;
@@ -208,8 +306,8 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     curY += 12;
 
     // Editorial Description (Italic serif)
-    doc.setFont('times', 'italic');
-    doc.setFontSize(11.5);
+    doc.setFont('Merriweather', 'italic');
+    doc.setFontSize(11);
     doc.setTextColor(34, 34, 34);
     const descLines = doc.splitTextToSize(part.description, 130);
     doc.text(descLines, pageWidth / 2, curY, { align: 'center' });
@@ -224,12 +322,12 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
         const ch = part.chapters[i];
         const chLabel = typeof ch.number === 'number' ? `CHAPTER ${ch.number}` : String(ch.number).toUpperCase();
 
-        doc.setFont('times', 'normal');
+        doc.setFont('Cinzel', 'bold');
         doc.setFontSize(8.5);
-        doc.setTextColor(17, 17, 17);
+        doc.setTextColor(139, 90, 43);
         doc.text(chLabel, tableLeftX, curY);
 
-        doc.setFont('times', 'italic');
+        doc.setFont('Merriweather', 'italic');
         doc.setFontSize(9.5);
         doc.setTextColor(34, 34, 34);
         const chTitleLines = doc.splitTextToSize(ch.title, 98);
@@ -265,14 +363,14 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
       ? `CHAPTER ${chapter.number}`
       : String(chapter.number).toUpperCase();
 
-    doc.setFont('times', 'bold');
+    doc.setFont('Cinzel', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(139, 90, 43); // Aged Bronze
     doc.text(chapterHeaderLabel, marginX, curY);
     curY += 8;
 
-    // Full Chapter Title (Playfair Display equivalent, 22pt)
-    doc.setFont('times', 'normal');
+    // Full Chapter Title (Playfair Display, 21pt)
+    doc.setFont('PlayfairDisplay', 'normal');
     doc.setFontSize(21);
     doc.setTextColor(26, 26, 26);
     const titleLines = doc.splitTextToSize(chapter.title, contentWidth);
@@ -281,7 +379,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
 
     // Subtitle if present
     if (chapter.subtitle) {
-      doc.setFont('times', 'italic');
+      doc.setFont('Merriweather', 'italic');
       doc.setFontSize(11);
       doc.setTextColor(85, 85, 85);
       const subLines = doc.splitTextToSize(chapter.subtitle, contentWidth);
@@ -290,7 +388,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     }
 
     // Lead paragraph
-    doc.setFont('times', 'normal');
+    doc.setFont('Merriweather', 'normal');
     doc.setFontSize(11.5);
     doc.setTextColor(17, 17, 17);
     const leadLines = doc.splitTextToSize(chapter.leadParagraph, contentWidth);
@@ -303,7 +401,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
       chapter.bulletPoints.forEach((pt) => {
         const ptLines = doc.splitTextToSize(`—  ${pt}`, contentWidth - 4);
         checkNewPage(ptLines.length * 5.8 + 2);
-        doc.setFont('times', 'normal');
+        doc.setFont('Merriweather', 'normal');
         doc.setFontSize(10.5);
         doc.setTextColor(35, 35, 35);
         doc.text(ptLines, marginX + 4, curY);
@@ -316,8 +414,8 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     chapter.narrativeSections.forEach((sec) => {
       if (sec.heading) {
         checkNewPage(18);
-        doc.setFont('times', 'bold');
-        doc.setFontSize(14);
+        doc.setFont('PlayfairDisplay', 'normal');
+        doc.setFontSize(15);
         doc.setTextColor(26, 26, 26);
         doc.text(sec.heading, marginX, curY);
         curY += 7;
@@ -337,7 +435,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
           const cleaned = subP.replace(/^>\s*/, '').replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
           
           if (isQuote) {
-            doc.setFont('times', 'italic');
+            doc.setFont('Merriweather', 'italic');
             doc.setFontSize(10);
             doc.setTextColor(60, 60, 60);
             const pLines = doc.splitTextToSize(cleaned, contentWidth - 12);
@@ -348,7 +446,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
             doc.text(pLines, marginX + 6, curY + 2);
             curY += pLines.length * 5.4 + 6;
           } else {
-            doc.setFont('times', 'normal');
+            doc.setFont('Merriweather', 'normal');
             doc.setFontSize(10.5);
             doc.setTextColor(26, 26, 26);
             const pLines = doc.splitTextToSize(cleaned, contentWidth);
@@ -359,35 +457,6 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
         });
       });
     });
-
-    // Synthesis Conclusion
-    if (chapter.conclusion) {
-      const cleanedConc = chapter.conclusion
-        .replace(/\*\*(.*?)\*\*/g, '$1')
-        .replace(/\*(.*?)\*/g, '$1')
-        .replace(/---/g, '')
-        .trim();
-      const concLines = doc.splitTextToSize(cleanedConc, contentWidth);
-      const concHeight = concLines.length * 5.6 + 18;
-      checkNewPage(concHeight);
-
-      doc.setDrawColor(139, 90, 43);
-      doc.setLineWidth(0.3);
-      doc.line(marginX, curY, pageWidth - marginX, curY);
-      curY += 6;
-
-      doc.setFont('times', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(139, 90, 43);
-      doc.text('CHAPTER SYNTHESIS', marginX, curY);
-      curY += 6;
-
-      doc.setFont('times', 'italic');
-      doc.setFontSize(10.5);
-      doc.setTextColor(26, 26, 26);
-      doc.text(concLines, marginX, curY);
-      curY += concLines.length * 5.6 + 8;
-    }
 
     drawPageFooter(pageNumber);
   };
@@ -432,31 +501,46 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   renderChapterNarrative(EPILOGUE_DATA);
 
   // 6. BACK COLOPHON PAGE
-  if (onProgress) onProgress('Finalizing Document...');
+  if (onProgress) onProgress('Finalizing Document Colophon...');
   doc.addPage();
   pageNumber++;
-  doc.setFillColor(0, 0, 0);
+  doc.setFillColor(5, 5, 5);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
-  drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 70);
+  drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 75);
 
-  doc.setFont('times', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(212, 175, 55);
-  doc.text('THE FRONTIER REMAINS OPEN', pageWidth / 2, 110, { align: 'center' });
+  // Main Section
+  doc.setFont('Cinzel', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(197, 160, 89);
+  doc.text('THE FINAL CONFESSION', pageWidth / 2, 110, { align: 'center' });
 
-  doc.setFont('times', 'normal');
-  doc.setFontSize(26);
-  doc.setTextColor(255, 255, 255);
-  doc.text("WE DON'T KNOW", pageWidth / 2, 135, { align: 'center' });
+  // Large Main Title (Regular, Never Bold)
+  doc.setFont('PlayfairDisplay', 'normal');
+  doc.setFontSize(36);
+  doc.setTextColor(251, 251, 251);
+  doc.text("WE DON'T KNOW", pageWidth / 2, 133, { align: 'center' });
 
-  doc.setFont('times', 'italic');
-  doc.setFontSize(11);
-  doc.setTextColor(200, 200, 200);
-  const finalQuote = 'To confess this is not defeatism; it is the highest form of intellectual integrity. Every great leap in human knowledge began with someone having the bravery to say: "I do not know."';
+  // Central Gold Rule
+  doc.setLineWidth(0.3);
+  doc.line(pageWidth / 2 - 30, 141, pageWidth / 2 + 30, 141);
+
+  // Epigraph
+  doc.setFont('Merriweather', 'italic');
+  doc.setFontSize(11.5);
+  doc.setTextColor(216, 212, 206);
+  const finalQuote = '“To confess this is not defeatism; it is the highest form of intellectual integrity. Every great leap in human thought began with someone having the courage to stand at the edge of the dark and whisper: I do not know.”';
   const fLines = doc.splitTextToSize(finalQuote, 140);
-  doc.text(fLines, pageWidth / 2, 165, { align: 'center' });
+  doc.text(fLines, pageWidth / 2, 160, { align: 'center' });
 
-  // 7. RENDER ACCURATE TABLE OF CONTENTS (PAGES 2 & 3)
+  // Secondary Note
+  doc.setFont('Merriweather', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(150, 145, 135);
+  const finalSubNote = 'The universe is not a solved formula to be cataloged and filed away. It is an unfolding, self-illuminating mystery—and you are its waking eyes.';
+  const sLines = doc.splitTextToSize(finalSubNote, 130);
+  doc.text(sLines, pageWidth / 2, 190, { align: 'center' });
+
+  // 7. RENDER ACCURATE TABLE OF CONTENTS (PAGES 3 & 4)
   if (onProgress) onProgress('Typesetting Table of Contents with verified page numbers...');
 
   const drawTocItem = (
@@ -467,13 +551,19 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     indent = 0,
     isPartHeader = false
   ) => {
-    doc.setFont('times', isMajor ? 'bold' : (isPartHeader ? 'bold' : 'normal'));
-    doc.setFontSize(isMajor ? 10.5 : (isPartHeader ? 10 : 9.5));
-    doc.setTextColor(
-      isPartHeader ? 139 : (isMajor ? 26 : 40),
-      isPartHeader ? 90 : (isMajor ? 26 : 40),
-      isPartHeader ? 43 : (isMajor ? 26 : 40)
-    );
+    if (isPartHeader) {
+      doc.setFont('Cinzel', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(139, 90, 43);
+    } else if (isMajor) {
+      doc.setFont('Cinzel', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(26, 26, 26);
+    } else {
+      doc.setFont('Merriweather', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(40, 40, 40);
+    }
 
     const textX = marginX + indent;
     const pageStr = String(targetPage);
@@ -481,7 +571,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     const titleText = doc.splitTextToSize(label, maxTitleWidth)[0];
     doc.text(titleText, textX, y);
 
-    doc.setFont('courier', 'normal');
+    doc.setFont('Cinzel', 'bold');
     doc.setFontSize(9);
     doc.setTextColor(isPartHeader ? 139 : 100, isPartHeader ? 90 : 100, isPartHeader ? 43 : 100);
     doc.text(pageStr, pageWidth - marginX, y, { align: 'right' });
@@ -499,25 +589,25 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     }
   };
 
-  // Page 2: Prologue + Parts I through V
-  doc.setPage(2);
+  // Page 3: Prologue + Parts I through V
+  doc.setPage(3);
   doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
   let tocY = 28;
-  doc.setFont('times', 'bold');
-  doc.setFontSize(11);
+  doc.setFont('Cinzel', 'bold');
+  doc.setFontSize(10.5);
   doc.setTextColor(139, 90, 43);
-  doc.text('MANUSCRIPT INDEX', pageWidth / 2, tocY, { align: 'center' });
+  doc.text('HARPERCOLLINS ACADEMIC EDITION', pageWidth / 2, tocY, { align: 'center' });
   tocY += 8;
 
-  doc.setFont('times', 'normal');
+  doc.setFont('PlayfairDisplay', 'normal');
   doc.setFontSize(20);
   doc.setTextColor(26, 26, 26);
   doc.text('TABLE OF CONTENTS', pageWidth / 2, tocY, { align: 'center' });
   tocY += 14;
 
-  drawTocItem(`PROLOGUE: ${PROLOGUE_DATA.title}`, chapterStartPages['PROLOGUE'] || 4, tocY, true, 0);
+  drawTocItem(`PROLOGUE: ${PROLOGUE_DATA.title}`, chapterStartPages['PROLOGUE'] || 5, tocY, true, 0);
   tocY += 8;
 
   for (let p = 0; p < 5; p++) {
@@ -531,18 +621,24 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     });
     tocY += 3;
   }
-  drawPageFooter(2);
+  drawPageFooter(3);
 
-  // Page 3: Parts VI through X + Epilogue
-  doc.setPage(3);
+  // Page 4: Parts VI through X + Epilogue
+  doc.setPage(4);
   doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
   let tocY2 = 28;
-  doc.setFont('times', 'bold');
-  doc.setFontSize(11);
+  doc.setFont('Cinzel', 'bold');
+  doc.setFontSize(10.5);
   doc.setTextColor(139, 90, 43);
-  doc.text('MANUSCRIPT INDEX (CONTINUED)', pageWidth / 2, tocY2, { align: 'center' });
+  doc.text('HARPERCOLLINS ACADEMIC EDITION', pageWidth / 2, tocY2, { align: 'center' });
+  tocY2 += 8;
+
+  doc.setFont('PlayfairDisplay', 'normal');
+  doc.setFontSize(20);
+  doc.setTextColor(26, 26, 26);
+  doc.text('TABLE OF CONTENTS (CONTINUED)', pageWidth / 2, tocY2, { align: 'center' });
   tocY2 += 16;
 
   for (let p = 5; p < PARTS_DATA.length; p++) {
@@ -557,10 +653,11 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     tocY2 += 2.5;
   }
 
-  drawTocItem(`EPILOGUE: ${EPILOGUE_DATA.title}`, chapterStartPages['EPILOGUE'] || 195, tocY2 + 2, true, 0);
-  drawPageFooter(3);
+  drawTocItem(`EPILOGUE: ${EPILOGUE_DATA.title}`, chapterStartPages['EPILOGUE'] || 286, tocY2 + 2, true, 0);
+  drawPageFooter(4);
 
   // 8. SAVE & DOWNLOAD FILE
   if (onProgress) onProgress('Triggering download...');
   doc.save('why-is-there-something-instead-of-nothing.pdf');
 }
+

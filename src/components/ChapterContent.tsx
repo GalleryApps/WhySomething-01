@@ -76,11 +76,13 @@ export const ChapterContent: React.FC<ChapterContentProps> = ({ chapter }) => {
         {/* Narrative Body Sections */}
         <div className="narrative-body space-y-7">
           {chapter.narrativeSections.map((sec, idx) => (
-            <section key={idx} className="space-y-4">
+            <section key={idx} className="narrative-section space-y-4">
               {sec.heading && (
-                <h2 className="font-display font-normal text-[34px] text-[#1A1A1A] tracking-[0.06em] mt-10 mb-4 text-left border-b border-[rgba(139,90,43,0.18)] pb-2">
-                  {sec.heading}
-                </h2>
+                <div className="section-heading-container">
+                  <h2 className="section-heading font-display font-normal text-[34px] text-[#1A1A1A] tracking-[0.06em] mt-10 mb-4 text-left border-b border-[rgba(139,90,43,0.18)] pb-2">
+                    {sec.heading}
+                  </h2>
+                </div>
               )}
               {sec.paragraphs.map((p, pIdx) => (
                 <div key={pIdx} className="prose-paragraph prose-p:my-2 prose-blockquote:border-l-4 prose-blockquote:border-[#8B5A2B] prose-blockquote:pl-4 prose-blockquote:italic prose-blockquote:text-[#333333] prose-blockquote:my-4">

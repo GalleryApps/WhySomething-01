@@ -13,11 +13,11 @@ export const TableOfContents: React.FC = () => {
       }}
     >
       <header className="mb-10 text-center">
-        <span className="font-trajan text-lg tracking-[0.18em] text-[#8B5A2B] uppercase block mb-2">
-          Manuscript Index
+        <span className="font-trajan text-sm tracking-[0.25em] text-[#8B5A2B] uppercase block mb-2 font-semibold">
+          HarperCollins Academic Edition
         </span>
-        <h2 className="font-display text-[34px] text-[#1A1A1A] font-normal tracking-[0.08em] uppercase">
-          Contents
+        <h2 className="font-display text-[34px] sm:text-[38px] text-[#1A1A1A] font-normal tracking-[0.08em] uppercase">
+          Table of Contents
         </h2>
       </header>
 

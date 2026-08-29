@@ -14,9 +14,6 @@ export default function App() {
       {/* Floating Screen Controls (Export to PDF & Print Actions) */}
       <FloatingControls />
 
-      {/* Invisible on Screen - Page Number & Running Footer displayed when converted to PDF */}
-      <div className="print-running-footer" aria-hidden="true"></div>
-
       {/* Main Book Document Wrapper (Continuous 1-column paper format) */}
       <main id="book-print-root" className="book-document w-full mx-auto print:max-w-none print:p-0">
         

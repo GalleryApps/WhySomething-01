@@ -348,7 +348,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     let curY = 32;
 
     const checkNewPage = (neededHeight: number) => {
-      if (curY + neededHeight > pageHeight - 25) {
+      if (curY + neededHeight > pageHeight - 24) {
         drawPageFooter(pageNumber);
         doc.addPage();
         pageNumber++;
@@ -364,50 +364,50 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
       : String(chapter.number).toUpperCase();
 
     doc.setFont('Cinzel', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(139, 90, 43); // Aged Bronze
     doc.text(chapterHeaderLabel, marginX, curY);
-    curY += 8;
+    curY += 7.5;
 
-    // Full Chapter Title (Playfair Display, 21pt)
+    // Full Chapter Title (Playfair Display, 20pt)
     doc.setFont('PlayfairDisplay', 'normal');
-    doc.setFontSize(21);
+    doc.setFontSize(20);
     doc.setTextColor(26, 26, 26);
     const titleLines = doc.splitTextToSize(chapter.title, contentWidth);
     doc.text(titleLines, marginX, curY);
-    curY += titleLines.length * 9 + 4;
+    curY += titleLines.length * 8.5 + 4;
 
     // Subtitle if present
     if (chapter.subtitle) {
       doc.setFont('Merriweather', 'italic');
-      doc.setFontSize(11);
+      doc.setFontSize(10.5);
       doc.setTextColor(85, 85, 85);
       const subLines = doc.splitTextToSize(chapter.subtitle, contentWidth);
       doc.text(subLines, marginX, curY);
-      curY += subLines.length * 6 + 8;
+      curY += subLines.length * 5.8 + 7;
     }
 
     // Lead paragraph
     doc.setFont('Merriweather', 'normal');
-    doc.setFontSize(11.5);
+    doc.setFontSize(11);
     doc.setTextColor(17, 17, 17);
     const leadLines = doc.splitTextToSize(chapter.leadParagraph, contentWidth);
-    checkNewPage(leadLines.length * 6.2);
+    checkNewPage(leadLines.length * 5.8 + 6);
     doc.text(leadLines, marginX, curY);
-    curY += leadLines.length * 6.2 + 8;
+    curY += leadLines.length * 5.8 + 7;
 
     // Bullet points
     if (chapter.bulletPoints && chapter.bulletPoints.length > 0) {
       chapter.bulletPoints.forEach((pt) => {
         const ptLines = doc.splitTextToSize(`—  ${pt}`, contentWidth - 4);
-        checkNewPage(ptLines.length * 5.8 + 2);
+        checkNewPage(ptLines.length * 5.4 + 2);
         doc.setFont('Merriweather', 'normal');
-        doc.setFontSize(10.5);
+        doc.setFontSize(10);
         doc.setTextColor(35, 35, 35);
         doc.text(ptLines, marginX + 4, curY);
-        curY += ptLines.length * 5.8 + 3;
+        curY += ptLines.length * 5.4 + 2.5;
       });
-      curY += 6;
+      curY += 5;
     }
 
     // Narrative sections
@@ -415,16 +415,16 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
       if (sec.heading) {
         checkNewPage(18);
         doc.setFont('PlayfairDisplay', 'normal');
-        doc.setFontSize(15);
+        doc.setFontSize(14);
         doc.setTextColor(26, 26, 26);
         doc.text(sec.heading, marginX, curY);
-        curY += 7;
+        curY += 6.5;
 
         // Thin accent underline
         doc.setDrawColor(139, 90, 43);
         doc.setLineWidth(0.3);
         doc.line(marginX, curY, marginX + 40, curY);
-        curY += 6;
+        curY += 5.5;
       }
 
       sec.paragraphs.forEach((p) => {
@@ -436,27 +436,93 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
           
           if (isQuote) {
             doc.setFont('Merriweather', 'italic');
-            doc.setFontSize(10);
+            doc.setFontSize(9.5);
             doc.setTextColor(60, 60, 60);
             const pLines = doc.splitTextToSize(cleaned, contentWidth - 12);
-            checkNewPage(pLines.length * 5.4 + 4);
+            checkNewPage(pLines.length * 5.2 + 4);
             doc.setDrawColor(139, 90, 43);
             doc.setLineWidth(0.4);
-            doc.line(marginX + 2, curY, marginX + 2, curY + pLines.length * 5.4);
+            doc.line(marginX + 2, curY, marginX + 2, curY + pLines.length * 5.2);
             doc.text(pLines, marginX + 6, curY + 2);
-            curY += pLines.length * 5.4 + 6;
+            curY += pLines.length * 5.2 + 5.5;
           } else {
             doc.setFont('Merriweather', 'normal');
-            doc.setFontSize(10.5);
+            doc.setFontSize(10);
             doc.setTextColor(26, 26, 26);
             const pLines = doc.splitTextToSize(cleaned, contentWidth);
-            checkNewPage(pLines.length * 5.6 + 4);
+            checkNewPage(pLines.length * 5.2 + 4);
             doc.text(pLines, marginX, curY);
-            curY += pLines.length * 5.6 + 4.5;
+            curY += pLines.length * 5.2 + 4.5;
           }
         });
       });
     });
+
+    // Callout boxes if present
+    if (chapter.callouts && chapter.callouts.length > 0) {
+      chapter.callouts.forEach((callout) => {
+        const badgeLabel = (callout.type === 'ancient-echo' ? 'ANCIENT ECHO' :
+          callout.type === 'thought-experiment' ? 'THOUGHT EXPERIMENT' :
+          callout.type === 'cosmic-comedy' ? 'COSMIC COMEDY' :
+          callout.type === 'wonder-moment' ? 'WONDER MOMENT' :
+          callout.type === 'central-question' ? 'CENTRAL QUESTION' :
+          callout.type === 'devils-advocate' ? "DEVIL'S ADVOCATE" :
+          callout.type === 'honest-answer' ? 'THE HONEST ANSWER' :
+          callout.type === 'final-reflection' ? 'FINAL REFLECTION' : 'CALLOUT');
+
+        const cleanTitle = callout.title.replace(/^(Central Question|Thought Experiment|Ancient Echo|Wonder Moment|Devil's Advocate|Cosmic Comedy|The Honest Answer|Final Reflection):\s*/i, '');
+        
+        doc.setFont('PlayfairDisplay', 'bold');
+        doc.setFontSize(11);
+        const titleLines = cleanTitle ? doc.splitTextToSize(cleanTitle, contentWidth - 16) : [];
+
+        doc.setFont('Merriweather', 'italic');
+        doc.setFontSize(9);
+        const contentLines: string[] = [];
+        callout.content.forEach((cp) => {
+          const cleaned = cp.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
+          const lines = doc.splitTextToSize(cleaned, contentWidth - 16);
+          contentLines.push(...lines);
+          contentLines.push('');
+        });
+
+        const boxHeight = 12 + (titleLines.length * 5) + (contentLines.length * 4.2) + 6;
+        checkNewPage(Math.min(boxHeight + 8, 90));
+
+        const boxTopY = curY;
+        doc.setFillColor(248, 247, 244);
+        doc.setDrawColor(212, 175, 55);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(marginX, boxTopY, contentWidth, boxHeight, 1, 1, 'FD');
+
+        let innerY = boxTopY + 6;
+        doc.setFont('Cinzel', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(139, 90, 43);
+        doc.text(badgeLabel, marginX + contentWidth / 2, innerY, { align: 'center' });
+        innerY += 5;
+
+        if (cleanTitle) {
+          doc.setFont('PlayfairDisplay', 'bold');
+          doc.setFontSize(11);
+          doc.setTextColor(20, 20, 20);
+          doc.text(titleLines, marginX + contentWidth / 2, innerY, { align: 'center' });
+          innerY += titleLines.length * 5 + 2;
+        }
+
+        doc.setFont('Merriweather', 'italic');
+        doc.setFontSize(9);
+        doc.setTextColor(40, 40, 40);
+        for (let i = 0; i < contentLines.length; i++) {
+          if (contentLines[i]) {
+            doc.text(contentLines[i], marginX + 8, innerY);
+          }
+          innerY += 4.2;
+        }
+
+        curY = boxTopY + boxHeight + 8;
+      });
+    }
 
     drawPageFooter(pageNumber);
   };

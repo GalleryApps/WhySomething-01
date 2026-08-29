@@ -27,7 +27,7 @@
     margin: 0;
     padding: 0;
     font-family: 'Merriweather', Georgia, serif;
-    font-size: 1.1rem;
+    font-size: 1.0625rem; /* 17px */
     line-height: 1.8;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -80,53 +80,92 @@
   font-family: 'Space Mono', monospace;
 }
 
-/* 1. Strict Heading Hierarchy (Playfair Display 400, 34px, letter-spacing 0.05em-0.1em) */
-.chapter-content-section h1,
-.chapter-content-section h2,
-.chapter-content-section h3,
-.chapter-content-section h4 {
-  font-family: 'Playfair Display', Georgia, serif !important;
-  font-weight: 400 !important;
-  font-size: 34px !important;
-  line-height: 1.25 !important;
-  letter-spacing: 0.06em !important;
-  color: #1A1A1A !important;
-  margin-bottom: 1rem !important;
+/* 1. Proportional Heading Hierarchy */
+.chapter-content-section h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.22;
+  letter-spacing: 0.04em;
+  color: #1A1A1A;
+  margin-bottom: 0.75rem;
 }
 
-/* 2. Subheadings (Trajan Pro / Cinzel, 18px-20px, 0.15em uppercase, #8B5A2B) */
+.chapter-content-section h2,
+.chapter-content-section .section-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: #1A1A1A;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.chapter-content-section h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.35;
+  color: #222222;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.chapter-content-section h4 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #333333;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* 2. Subheadings (Trajan Pro / Cinzel, 14px-18px, 0.15em uppercase, #8B5A2B) */
 .subheading,
 .field-focus,
 .section-label,
 .chapter-meta-label {
   font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', Times, serif;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #8B5A2B;
   display: block;
 }
 
-/* 3. Body Text (Merriweather 1.1rem, line-height 1.8, Justified with hyphenation) */
-p {
+/* 3. Narrative Body Text & Spacing */
+.main-text p,
+.narrative-body p,
+.prose-paragraph p {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.8;
+  color: #1A1A1A;
   text-align: justify;
+  text-justify: inter-word;
   hyphens: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .lead-paragraph {
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   line-height: 1.85;
   color: #111111;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
 }
 
 .drop-cap-editorial {
   float: left;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 4.6rem;
-  line-height: 0.8;
+  font-size: 4.2rem;
+  line-height: 0.82;
   padding-right: 0.75rem;
   padding-top: 0.2rem;
   font-weight: 400;
@@ -136,14 +175,15 @@ p {
 /* Custom Em-dash Outline Bullet Lists */
 .outline-list {
   list-style: none;
-  margin: 1.8rem 0 2.2rem 0;
+  margin: 1.5rem 0 1.75rem 0;
   padding-left: 0;
 }
 
 .outline-list li {
   position: relative;
-  padding-left: 2rem;
-  margin-bottom: 1rem;
+  padding-left: 1.8rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.75;
   text-align: justify;
 }
 
@@ -159,8 +199,8 @@ p {
 /* Distinct Ancient Echoes, Central Questions & Magazine Elements */
 .magazine-callout,
 .callout-box-distinct {
-  margin: 3rem 0;
-  padding: 2rem 1.5rem;
+  margin: 2.5rem 0;
+  padding: 1.5rem 1rem;
   background-color: transparent;
   break-inside: avoid;
   page-break-inside: avoid;
@@ -170,7 +210,6 @@ p {
   text-align: center;
   hyphens: none;
 }
-
 
 /* Dedicated Sacred Geometry Chapter Art Pages */
 .art-page-section {
@@ -191,39 +230,11 @@ p {
   break-after: page;
 }
 
-.art-page-section svg.sacred-geometry-bg {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 140%;
-  height: 140%;
-  max-width: 900px;
-  max-height: 900px;
-  opacity: 0.065;
-  pointer-events: none;
-  z-index: 1;
-  stroke: #FFFFFF;
-  fill: none;
-}
-
 .art-page-inner {
   position: relative;
   z-index: 2;
   max-width: 700px;
   margin: 0 auto;
-}
-
-.art-page-inner .watermark-number {
-  font-family: 'Playfair Display', serif;
-  font-size: 140px;
-  line-height: 1;
-  font-weight: 400;
-  color: #FFFFFF;
-  opacity: 0.15;
-  margin-bottom: 0.2rem;
-  display: block;
-  letter-spacing: -0.02em;
 }
 
 .art-page-inner h2 {
@@ -233,27 +244,6 @@ p {
   letter-spacing: 0.08em !important;
   margin-bottom: 1.2rem !important;
   line-height: 1.25 !important;
-  text-transform: none;
-}
-
-.art-page-inner .art-field-focus {
-  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', serif;
-  font-size: 18px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #D4AF37 !important;
-  margin-top: 0.5rem;
-  display: block;
-}
-
-/* ==========================================================================
-   Screen-Invisible Elements (Page Numbers & Running Footers)
-   ========================================================================== */
-.print-running-footer,
-.print-page-footer,
-.print-only,
-.pdf-page-counter {
-  display: none !important;
 }
 
 /* ==========================================================================
@@ -261,26 +251,11 @@ p {
    ========================================================================== */
 @page {
   size: A4 portrait;
-  margin-top: 22mm;
-  margin-bottom: 22mm;
-  margin-left: 20mm;
-  margin-right: 20mm;
-
-  /* Standard CSS Paged Media bottom center page numbering for PDF convertors */
-  @bottom-center {
-    content: "— " counter(page) " —";
-    font-family: 'Merriweather', Georgia, serif;
-    font-style: italic;
-    font-size: 8.5pt;
-    color: #777777;
-  }
+  margin: 20mm;
 }
 
 @page :first {
-  margin-top: 0;
-  margin-bottom: 0;
-  margin-left: 0;
-  margin-right: 0;
+  margin: 0;
 }
 
 @media print {
@@ -300,37 +275,12 @@ p {
     color: #1A1A1A !important;
     width: 100% !important;
     overflow: visible !important;
-    counter-reset: page 1;
   }
 
-  .print\\:hidden,
+  .print\:hidden,
   .no-print,
   aside[aria-label="Print and export controls"] {
     display: none !important;
-  }
-
-  /* Fixed Running Page Number Footer for Browser / Headless Print-to-PDF */
-  .print-running-footer {
-    display: flex !important;
-    position: fixed !important;
-    bottom: -14mm !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    justify-content: center !important;
-    align-items: center !important;
-    text-align: center !important;
-    font-family: 'Merriweather', Georgia, serif !important;
-    font-style: italic !important;
-    font-size: 8.5pt !important;
-    color: #777777 !important;
-    z-index: 99999 !important;
-    pointer-events: none !important;
-    line-height: 1 !important;
-  }
-
-  .print-running-footer::after {
-    content: "— " counter(page) " —";
   }
 
   /* Full Bleed Dark Pages (Cover, Chapter Art Spreads, Back Colophon) */
@@ -388,9 +338,7 @@ p {
     page-break-inside: avoid !important;
   }
 
-  /* ==========================================================================
-     Anti-Orphan Rules: Move Section Titles & Subheadings Nearing Page Bottom
-     ========================================================================== */
+  /* Anti-Orphan Rules: Keep Headings Attached to Narrative Content */
   h1, h2, h3, h4, h5, h6,
   .section-heading-container,
   .section-heading,
@@ -405,7 +353,6 @@ p {
     page-break-inside: avoid !important;
   }
 
-  /* Prevent page break between a heading and its immediate following content */
   .section-heading-container + .prose-paragraph,
   .section-heading + .prose-paragraph,
   .chapter-content-section header + .main-text,
@@ -431,7 +378,7 @@ p {
   /* Avoid Awkward Breaks Inside Composite Blocks */
   .magazine-callout,
   .callout-box-distinct,
-  .chapter-synthesis-box,
+  .chapter-callouts-container,
   blockquote,
   .prose-blockquote,
   .outline-list,

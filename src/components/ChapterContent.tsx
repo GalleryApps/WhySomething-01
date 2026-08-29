@@ -1,7 +1,6 @@
 import React from 'react';
 import Markdown from 'react-markdown';
 import { Chapter } from '../types';
-import { CalloutBlock } from './CalloutBlock';
 
 interface ChapterContentProps {
   chapter: Chapter;
@@ -91,28 +90,8 @@ export const ChapterContent: React.FC<ChapterContentProps> = ({ chapter }) => {
             </section>
           ))}
         </div>
-
-        {/* Chapter Callouts (Integrated sequentially in the single column) */}
-        {chapter.callouts && chapter.callouts.length > 0 && (
-          <div className="my-10 space-y-6">
-            {chapter.callouts.map((callout, idx) => (
-              <CalloutBlock key={idx} callout={callout} />
-            ))}
-          </div>
-        )}
-
-        {/* Chapter Synthesis Conclusion */}
-        {chapter.conclusion && (
-          <footer className="chapter-synthesis-box mt-12 pt-6 border-t border-[rgba(139,90,43,0.25)] break-inside-avoid">
-            <span className="font-trajan text-base uppercase tracking-[0.15em] text-[#8B5A2B] block mb-2 font-bold">
-              Chapter Synthesis
-            </span>
-            <div className="font-serif italic text-base md:text-lg text-[#222222] leading-relaxed prose-p:my-2">
-              <Markdown>{chapter.conclusion}</Markdown>
-            </div>
-          </footer>
-        )}
       </div>
     </article>
   );
 };
+

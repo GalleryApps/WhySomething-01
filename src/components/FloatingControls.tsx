@@ -34,7 +34,16 @@ export const FloatingControls: React.FC = () => {
   };
 
   const handleDownloadHtml = () => {
-    const docHtml = `<!DOCTYPE html>\n` + document.documentElement.outerHTML;
+    // Clone document to prepare clean export
+    const clone = document.documentElement.cloneNode(true) as HTMLElement;
+    
+    // Remove floating controls from export
+    const floatingControls = clone.querySelector('aside[aria-label="Print and export controls"]');
+    if (floatingControls) {
+      floatingControls.remove();
+    }
+
+    const docHtml = `<!DOCTYPE html>\n` + clone.outerHTML;
     const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

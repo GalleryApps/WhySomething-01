@@ -1,5 +1,5 @@
 import React from 'react';
-import { PROLOGUE_DATA, PARTS_DATA, EPILOGUE_DATA } from '../data/bookData';
+import { PROLOGUE_DATA, PARTS_DATA, EPILOGUE_DATA, CHAPTER_PAGE_NUMBERS, PART_PAGE_NUMBERS } from '../data/bookData';
 
 export const TableOfContents: React.FC = () => {
   return (
@@ -30,18 +30,25 @@ export const TableOfContents: React.FC = () => {
             className="flex justify-between items-baseline py-1 group hover:text-[#8B5A2B] transition-colors"
           >
             <span className="font-medium text-[#1A1A1A] group-hover:text-[#8B5A2B]">
-              <span className="font-trajan text-xs text-[#8B5A2B] mr-2 uppercase tracking-wider">Prologue</span>
+              <span className="font-trajan text-xs text-[#8B5A2B] mr-2 uppercase tracking-wider">Prologue:</span>
               {PROLOGUE_DATA.title}
             </span>
-            <span className="font-mono text-xs text-[#888888]">1</span>
+            <span className="font-mono text-xs text-[#777777] font-medium ml-4 shrink-0">
+              {CHAPTER_PAGE_NUMBERS['PROLOGUE']}
+            </span>
           </a>
         </div>
 
         {/* Parts and Chapters */}
         {PARTS_DATA.map((part) => (
           <div key={part.partNumber} className="space-y-2.5 pt-2">
-            <div className="font-trajan text-base uppercase tracking-[0.15em] text-[#8B5A2B] font-bold">
-              {part.partNumber}: {part.title}
+            <div className="flex justify-between items-baseline">
+              <div className="font-trajan text-base uppercase tracking-[0.15em] text-[#8B5A2B] font-bold">
+                {part.partNumber}: {part.title}
+              </div>
+              <span className="font-mono text-xs text-[#8B5A2B] font-semibold ml-4 shrink-0">
+                {PART_PAGE_NUMBERS[part.partNumber]}
+              </span>
             </div>
             <div className="space-y-2 pl-3 border-l-2 border-[rgba(139,90,43,0.25)]">
               {part.chapters.map((ch) => (
@@ -50,14 +57,14 @@ export const TableOfContents: React.FC = () => {
                   href={`#chapter-${ch.number}-section`}
                   className="flex justify-between items-baseline py-0.5 group hover:text-[#8B5A2B] transition-colors"
                 >
-                  <span className="text-[#1A1A1A] group-hover:text-[#8B5A2B] transition-colors pr-4">
+                  <span className="text-[#1A1A1A] group-hover:text-[#8B5A2B] transition-colors pr-4 text-sm sm:text-base">
                     <span className="font-trajan text-xs text-[#8B5A2B] mr-2 inline-block font-semibold">
                       Chapter {ch.number}:
                     </span>
                     {ch.title}
                   </span>
-                  <span className="font-mono text-xs text-[#888888]">
-                    {ch.number}
+                  <span className="font-mono text-xs text-[#777777] font-medium ml-4 shrink-0">
+                    {CHAPTER_PAGE_NUMBERS[ch.number]}
                   </span>
                 </a>
               ))}
@@ -72,10 +79,12 @@ export const TableOfContents: React.FC = () => {
             className="flex justify-between items-baseline py-1 group hover:text-[#8B5A2B] transition-colors"
           >
             <span className="font-medium text-[#1A1A1A] group-hover:text-[#8B5A2B]">
-              <span className="font-trajan text-xs text-[#8B5A2B] mr-2 uppercase tracking-wider">Epilogue</span>
+              <span className="font-trajan text-xs text-[#8B5A2B] mr-2 uppercase tracking-wider">Epilogue:</span>
               {EPILOGUE_DATA.title}
             </span>
-            <span className="font-mono text-xs text-[#888888]">28</span>
+            <span className="font-mono text-xs text-[#777777] font-medium ml-4 shrink-0">
+              {CHAPTER_PAGE_NUMBERS['EPILOGUE']}
+            </span>
           </a>
         </div>
       </div>

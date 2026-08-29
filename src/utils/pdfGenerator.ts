@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import { BOOK_METADATA, PROLOGUE_DATA, PARTS_DATA, EPILOGUE_DATA } from '../data/bookData';
-import { Chapter } from '../types';
+import { Chapter, BookPart } from '../types';
 
 export async function generateBookPDF(onProgress?: (msg: string) => void): Promise<void> {
   if (onProgress) onProgress('Initializing PDF document...');
@@ -56,219 +56,188 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
 
   // 1. COVER / TITLE PAGE (PAGE 1)
   if (onProgress) onProgress('Rendering Cover Page...');
-  doc.setFillColor(10, 10, 10);
+  doc.setFillColor(0, 0, 0);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
   // Vector sacred geometry on cover
   drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 75);
 
-  // Top header label
-  doc.setFont('times', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(212, 175, 55); // Aged Gold
-  doc.text('A MONOGRAPH IN COSMOLOGY, PHYSICS & ONTOLOGY', pageWidth / 2, 35, { align: 'center' });
-
   // Main Title
   doc.setFont('times', 'bold');
-  doc.setFontSize(28);
+  doc.setFontSize(26);
   doc.setTextColor(255, 255, 255);
   const coverTitleLines = doc.splitTextToSize(BOOK_METADATA.title, 160);
-  doc.text(coverTitleLines, pageWidth / 2, 85, { align: 'center' });
+  doc.text(coverTitleLines, pageWidth / 2, 95, { align: 'center' });
 
-  // Gold separator line
+  // Gold separator line & diamond
   doc.setDrawColor(212, 175, 55);
   doc.setLineWidth(0.5);
-  doc.line(pageWidth / 2 - 30, 120, pageWidth / 2 + 30, 120);
+  doc.line(pageWidth / 2 - 30, 132, pageWidth / 2 + 30, 132);
+  doc.setFillColor(212, 175, 55);
+  doc.rect(pageWidth / 2 - 1, 131, 2, 2, 'F');
 
-  // Subtitle
+  // Subtitle in rich gold
   doc.setFont('times', 'normal');
-  doc.setFontSize(13);
-  doc.setTextColor(212, 175, 55);
-  const coverSubLines = doc.splitTextToSize(BOOK_METADATA.subtitle.toUpperCase(), 150);
-  doc.text(coverSubLines, pageWidth / 2, 135, { align: 'center' });
+  doc.setFontSize(12.5);
+  doc.setTextColor(225, 185, 65);
+  const coverSubLines = doc.splitTextToSize(BOOK_METADATA.subtitle.toUpperCase(), 145);
+  doc.text(coverSubLines, pageWidth / 2, 146, { align: 'center' });
 
-  // Tagline
-  doc.setFont('times', 'italic');
-  doc.setFontSize(11);
-  doc.setTextColor(200, 200, 200);
-  const tagLines = doc.splitTextToSize(BOOK_METADATA.tagline, 140);
-  doc.text(tagLines, pageWidth / 2, 175, { align: 'center' });
-
-  // Author & Date
-  doc.setFont('times', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(255, 255, 255);
-  doc.text(BOOK_METADATA.author.toUpperCase(), pageWidth / 2, 255, { align: 'center' });
+  // Author & Date (Demure, spaced, without "By")
+  const authorClean = BOOK_METADATA.author.replace(/^By\s+/i, '');
+  const authorSpaced = authorClean.toUpperCase().split('').join(' ');
+  doc.setFont('times', 'normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(235, 228, 218);
+  doc.text(authorSpaced, pageWidth / 2, 252, { align: 'center' });
 
   doc.setFont('courier', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(140, 140, 140);
-  doc.text(`${BOOK_METADATA.date} Edition • Complete White Paper`, pageWidth / 2, 265, { align: 'center' });
+  doc.setFontSize(8.5);
+  doc.setTextColor(140, 135, 125);
+  doc.text(`${BOOK_METADATA.date} EDITION`, pageWidth / 2, 262, { align: 'center' });
 
-  // 2. TABLE OF CONTENTS
-  if (onProgress) onProgress('Rendering Table of Contents...');
+  // 2. RESERVE TABLE OF CONTENTS PAGES (PAGES 2 & 3)
+  if (onProgress) onProgress('Reserving Manuscript Index folios...');
   doc.addPage();
   pageNumber++;
-  doc.setFillColor(255, 255, 255); // Pure white paper
-  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  doc.addPage();
+  pageNumber++;
 
-  let tocY = 30;
-  doc.setFont('times', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(139, 90, 43); // Aged Bronze
-  doc.text('MANUSCRIPT INDEX', pageWidth / 2, tocY, { align: 'center' });
-  tocY += 10;
+  const chapterStartPages: Record<string | number, number> = {};
+  const partStartPages: Record<string, number> = {};
 
-  doc.setFont('times', 'normal');
-  doc.setFontSize(22);
-  doc.setTextColor(26, 26, 26);
-  doc.text('TABLE OF CONTENTS', pageWidth / 2, tocY, { align: 'center' });
-  tocY += 16;
+  // Helper: Render dedicated black Chapter Title Page
+  const renderArtPage = (title: string, chapterNumber: number | string, subtitle?: string) => {
+    doc.addPage();
+    pageNumber++;
+    chapterStartPages[chapterNumber] = pageNumber;
+    doc.setFillColor(0, 0, 0);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
-  // Prologue TOC line
-  doc.setFont('times', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(26, 26, 26);
-  doc.text('PROLOGUE: The Universe Was Under No Obligation to Explain Itself', marginX, tocY);
-  doc.setFont('courier', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(100, 100, 100);
-  doc.text('. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3', pageWidth - marginX - 10, tocY);
-  tocY += 8;
+    let curArtY = 85;
 
-  PARTS_DATA.forEach((part) => {
-    if (tocY > 260) {
-      drawPageFooter(pageNumber);
-      doc.addPage();
-      pageNumber++;
-      doc.setFillColor(255, 255, 255);
-      doc.rect(0, 0, pageWidth, pageHeight, 'F');
-      tocY = 30;
-    }
+    if (typeof chapterNumber === 'number') {
+      // Small "CHAPTER" tracking label
+      doc.setFont('times', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(212, 175, 55);
+      doc.text('CHAPTER', pageWidth / 2, curArtY, { align: 'center' });
+      curArtY += 16;
 
-    doc.setFont('times', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(139, 90, 43);
-    doc.text(`${part.partNumber.toUpperCase()}: ${part.title.toUpperCase()}`, marginX, tocY);
-    tocY += 6;
-
-    part.chapters.forEach((ch) => {
-      if (tocY > 265) {
-        drawPageFooter(pageNumber);
-        doc.addPage();
-        pageNumber++;
-        doc.setFillColor(255, 255, 255);
-        doc.rect(0, 0, pageWidth, pageHeight, 'F');
-        tocY = 30;
-      }
+      // Huge Magazine Style Arabic Numeral
       doc.setFont('times', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(35, 35, 35);
-      const titleShort = `Chapter ${ch.number}: ${ch.title}`;
-      const truncTitle = doc.splitTextToSize(titleShort, 135)[0];
-      doc.text(truncTitle, marginX + 4, tocY);
-
-      doc.setFont('courier', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(120, 120, 120);
-      doc.text(`. . . Ch. ${ch.number}`, pageWidth - marginX - 15, tocY);
-      tocY += 5.5;
-    });
-    tocY += 3;
-  });
-
-  // Epilogue TOC line
-  if (tocY > 265) {
-    drawPageFooter(pageNumber);
-    doc.addPage();
-    pageNumber++;
-    doc.setFillColor(255, 255, 255);
-    doc.rect(0, 0, pageWidth, pageHeight, 'F');
-    tocY = 30;
-  }
-  doc.setFont('times', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(26, 26, 26);
-  doc.text('EPILOGUE: The Universe Is Still Here', marginX, tocY);
-  doc.setFont('courier', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(100, 100, 100);
-  doc.text('. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . End', pageWidth - marginX - 10, tocY);
-
-  drawPageFooter(pageNumber);
-
-  // Helper: Render dedicated black Art Page
-  const renderArtPage = (title: string, watermark: string, fieldFocus: string, subtitle?: string) => {
-    doc.addPage();
-    pageNumber++;
-    doc.setFillColor(10, 10, 10);
-    doc.rect(0, 0, pageWidth, pageHeight, 'F');
-
-    // Sacred geometry
-    drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 70);
-
-    // Large Watermark
-    doc.setFont('times', 'bold');
-    doc.setFontSize(110);
-    doc.setTextColor(35, 35, 35);
-    doc.text(watermark, pageWidth / 2, 115, { align: 'center' });
+      doc.setFontSize(54);
+      doc.setTextColor(212, 175, 55);
+      doc.text(String(chapterNumber), pageWidth / 2, curArtY, { align: 'center' });
+      curArtY += 22;
+    } else {
+      // PROLOGUE / EPILOGUE
+      doc.setFont('times', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(212, 175, 55);
+      doc.text(String(chapterNumber).toUpperCase(), pageWidth / 2, curArtY + 10, { align: 'center' });
+      curArtY += 28;
+    }
 
     // Chapter Title
     doc.setFont('times', 'normal');
-    doc.setFontSize(22);
+    doc.setFontSize(21);
     doc.setTextColor(255, 255, 255);
     const titleLines = doc.splitTextToSize(title.toUpperCase(), 145);
-    doc.text(titleLines, pageWidth / 2, 150, { align: 'center' });
+    doc.text(titleLines, pageWidth / 2, curArtY, { align: 'center' });
 
-    // Subtitle in Aged Gold
-    doc.setFont('times', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(212, 175, 55);
-    doc.text(`FIELD FOCUS: ${fieldFocus.toUpperCase()}`, pageWidth / 2, 185, { align: 'center' });
+    // Small Gold dividing bar
+    const dividerY = curArtY + titleLines.length * 8 + 4;
+    doc.setDrawColor(212, 175, 55);
+    doc.setLineWidth(0.5);
+    doc.line(pageWidth / 2 - 18, dividerY, pageWidth / 2 + 18, dividerY);
 
     if (subtitle) {
       doc.setFont('times', 'italic');
-      doc.setFontSize(10);
-      doc.setTextColor(190, 190, 190);
-      const subLines = doc.splitTextToSize(subtitle, 130);
-      doc.text(subLines, pageWidth / 2, 205, { align: 'center' });
+      doc.setFontSize(11);
+      doc.setTextColor(220, 220, 215);
+      const subLines = doc.splitTextToSize(subtitle, 135);
+      doc.text(subLines, pageWidth / 2, dividerY + 12, { align: 'center' });
     }
-
-    // Small Gold dividing bar
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(0.5);
-    doc.line(pageWidth / 2 - 15, 230, pageWidth / 2 + 15, 230);
   };
 
-  // Helper: Render dedicated black Part Divider Page
-  const renderPartDividerPage = (partNum: string, partTitle: string, desc: string) => {
+  // Helper: Format Part Number ("PART I" -> "Part 1")
+  const formatPartLabel = (partStr: string): string => {
+    const romanMap: Record<string, number> = {
+      'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5,
+      'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10, 'XI': 11
+    };
+    const parts = partStr.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      const roman = parts[1].toUpperCase();
+      if (romanMap[roman]) {
+        return `Part ${romanMap[roman]}`;
+      }
+    }
+    return partStr;
+  };
+
+  // Helper: Render dedicated white magazine Part Divider Page
+  const renderPartDividerPage = (part: BookPart) => {
     doc.addPage();
     pageNumber++;
-    doc.setFillColor(10, 10, 10);
+    partStartPages[part.partNumber] = pageNumber;
+    doc.setFillColor(255, 255, 255);
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
-    drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 75);
-
-    doc.setFont('times', 'bold');
-    doc.setFontSize(13);
-    doc.setTextColor(212, 175, 55);
-    doc.text(partNum.toUpperCase(), pageWidth / 2, 60, { align: 'center' });
-
-    doc.setFont('times', 'normal');
-    doc.setFontSize(26);
-    doc.setTextColor(255, 255, 255);
-    const titleLines = doc.splitTextToSize(partTitle.toUpperCase(), 150);
-    doc.text(titleLines, pageWidth / 2, 105, { align: 'center' });
-
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(0.5);
-    doc.line(pageWidth / 2 - 25, 140, pageWidth / 2 + 25, 140);
-
+    // Top Label: "Part 1" (Italic serif, Gold/Bronze)
+    const partLabel = formatPartLabel(part.partNumber);
     doc.setFont('times', 'italic');
-    doc.setFontSize(12);
-    doc.setTextColor(205, 205, 205);
-    const descLines = doc.splitTextToSize(desc, 140);
-    doc.text(descLines, pageWidth / 2, 165, { align: 'center' });
+    doc.setFontSize(26);
+    doc.setTextColor(166, 124, 56); // Warm gold/bronze
+    doc.text(partLabel, pageWidth / 2, 50, { align: 'center' });
+
+    // Huge Display Part Title (Magazine Poster Headline, Unbolded, High Impact)
+    doc.setFont('times', 'normal');
+    doc.setFontSize(33);
+    doc.setTextColor(0, 0, 0);
+    const titleLines = doc.splitTextToSize(part.title.toUpperCase(), 160);
+    let curY = 78;
+    doc.text(titleLines, pageWidth / 2, curY, { align: 'center' });
+    curY += titleLines.length * 11.5 + 6;
+
+    // Single Architectural Hairline Rule
+    doc.setDrawColor(20, 20, 20);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth / 2 - 60, curY, pageWidth / 2 + 60, curY);
+    curY += 12;
+
+    // Editorial Description (Italic serif)
+    doc.setFont('times', 'italic');
+    doc.setFontSize(11.5);
+    doc.setTextColor(34, 34, 34);
+    const descLines = doc.splitTextToSize(part.description, 130);
+    doc.text(descLines, pageWidth / 2, curY, { align: 'center' });
+    curY += descLines.length * 6 + 22;
+
+    // Chapter Index Table (Two columns)
+    if (part.chapters && part.chapters.length > 0) {
+      const tableLeftX = pageWidth / 2 - 65;
+      const titleColX = tableLeftX + 32;
+
+      for (let i = 0; i < part.chapters.length; i++) {
+        const ch = part.chapters[i];
+        const chLabel = typeof ch.number === 'number' ? `CHAPTER ${ch.number}` : String(ch.number).toUpperCase();
+
+        doc.setFont('times', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(17, 17, 17);
+        doc.text(chLabel, tableLeftX, curY);
+
+        doc.setFont('times', 'italic');
+        doc.setFontSize(9.5);
+        doc.setTextColor(34, 34, 34);
+        const chTitleLines = doc.splitTextToSize(ch.title, 98);
+        doc.text(chTitleLines, titleColX, curY);
+
+        curY += Math.max(chTitleLines.length * 4.8, 5.5) + 3;
+      }
+    }
   };
 
   // Helper: Render complete Narrative chapter
@@ -391,53 +360,6 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
       });
     });
 
-    // Callouts
-    if (chapter.callouts && chapter.callouts.length > 0) {
-      chapter.callouts.forEach((callout) => {
-        // Measure callout content
-        const allCalloutText = callout.content.join('\n\n');
-        const cLines = doc.splitTextToSize(allCalloutText, contentWidth - 16);
-        const boxHeight = cLines.length * 5.5 + 24;
-
-        checkNewPage(boxHeight);
-
-        // Callout tinted background (#F6F5F2)
-        doc.setFillColor(246, 245, 242);
-        doc.rect(marginX, curY, contentWidth, boxHeight, 'F');
-
-        // Left accent border (#8B5A2B)
-        doc.setFillColor(139, 90, 43);
-        doc.rect(marginX, curY, 2, boxHeight, 'F');
-
-        let innerY = curY + 7;
-        doc.setFont('times', 'bold');
-        doc.setFontSize(9.5);
-        doc.setTextColor(139, 90, 43);
-        const badge = callout.type === 'ancient-echo'
-          ? 'ANCIENT ECHO'
-          : callout.type === 'thought-experiment'
-          ? 'THOUGHT EXPERIMENT'
-          : 'NOTE ON INQUIRY';
-        doc.text(badge, marginX + 8, innerY);
-        innerY += 6;
-
-        if (callout.title) {
-          doc.setFont('times', 'bold');
-          doc.setFontSize(11);
-          doc.setTextColor(26, 26, 26);
-          doc.text(callout.title, marginX + 8, innerY);
-          innerY += 6;
-        }
-
-        doc.setFont('times', 'italic');
-        doc.setFontSize(10);
-        doc.setTextColor(30, 30, 30);
-        doc.text(cLines, marginX + 8, innerY);
-
-        curY += boxHeight + 8;
-      });
-    }
-
     // Synthesis Conclusion
     if (chapter.conclusion) {
       const cleanedConc = chapter.conclusion
@@ -474,8 +396,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   if (onProgress) onProgress('Compiling Prologue...');
   renderArtPage(
     PROLOGUE_DATA.title,
-    'P',
-    PROLOGUE_DATA.fields || 'Cosmological & Epistemological Inquiry',
+    PROLOGUE_DATA.number,
     PROLOGUE_DATA.subtitle
   );
   renderChapterNarrative(PROLOGUE_DATA);
@@ -486,19 +407,15 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
     if (onProgress) onProgress(`Compiling ${part.partNumber}: ${part.title}...`);
 
     // Part Divider Full Page
-    renderPartDividerPage(part.partNumber, part.title, part.description);
+    renderPartDividerPage(part);
 
     // Chapters
     for (let cIdx = 0; cIdx < part.chapters.length; cIdx++) {
       const ch = part.chapters[cIdx];
       if (onProgress) onProgress(`Compiling Chapter ${ch.number}: ${ch.title}...`);
 
-      const wm = typeof ch.number === 'number'
-        ? (ch.number < 10 ? `0${ch.number}` : `${ch.number}`)
-        : 'C';
-
       // Chapter Art Page
-      renderArtPage(ch.title, wm, ch.fields || 'Ontology & Natural Philosophy', ch.subtitle);
+      renderArtPage(ch.title, ch.number, ch.subtitle);
 
       // Chapter Narrative
       renderChapterNarrative(ch);
@@ -509,8 +426,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   if (onProgress) onProgress('Compiling Epilogue...');
   renderArtPage(
     EPILOGUE_DATA.title,
-    'E',
-    EPILOGUE_DATA.fields || 'Cosmic Reflection & Philosophical Epilogue',
+    EPILOGUE_DATA.number,
     EPILOGUE_DATA.subtitle
   );
   renderChapterNarrative(EPILOGUE_DATA);
@@ -519,7 +435,7 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   if (onProgress) onProgress('Finalizing Document...');
   doc.addPage();
   pageNumber++;
-  doc.setFillColor(10, 10, 10);
+  doc.setFillColor(0, 0, 0);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
   drawSacredGeometryPattern(pageWidth / 2, pageHeight / 2, 70);
 
@@ -540,12 +456,111 @@ export async function generateBookPDF(onProgress?: (msg: string) => void): Promi
   const fLines = doc.splitTextToSize(finalQuote, 140);
   doc.text(fLines, pageWidth / 2, 165, { align: 'center' });
 
-  doc.setFont('courier', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Typeset in Playfair Display, Trajan Pro & Merriweather', pageWidth / 2, 260, { align: 'center' });
+  // 7. RENDER ACCURATE TABLE OF CONTENTS (PAGES 2 & 3)
+  if (onProgress) onProgress('Typesetting Table of Contents with verified page numbers...');
 
-  // 7. SAVE & DOWNLOAD FILE
+  const drawTocItem = (
+    label: string,
+    targetPage: number | string,
+    y: number,
+    isMajor = false,
+    indent = 0,
+    isPartHeader = false
+  ) => {
+    doc.setFont('times', isMajor ? 'bold' : (isPartHeader ? 'bold' : 'normal'));
+    doc.setFontSize(isMajor ? 10.5 : (isPartHeader ? 10 : 9.5));
+    doc.setTextColor(
+      isPartHeader ? 139 : (isMajor ? 26 : 40),
+      isPartHeader ? 90 : (isMajor ? 26 : 40),
+      isPartHeader ? 43 : (isMajor ? 26 : 40)
+    );
+
+    const textX = marginX + indent;
+    const pageStr = String(targetPage);
+    const maxTitleWidth = contentWidth - indent - 22;
+    const titleText = doc.splitTextToSize(label, maxTitleWidth)[0];
+    doc.text(titleText, textX, y);
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(isPartHeader ? 139 : 100, isPartHeader ? 90 : 100, isPartHeader ? 43 : 100);
+    doc.text(pageStr, pageWidth - marginX, y, { align: 'right' });
+
+    const titleWidth = doc.getTextWidth(titleText);
+    const pageNumWidth = doc.getTextWidth(pageStr);
+    const dotsStartX = textX + titleWidth + 3;
+    const dotsEndX = pageWidth - marginX - pageNumWidth - 3;
+
+    if (dotsEndX > dotsStartX + 4) {
+      const singleDotWidth = doc.getTextWidth('. ');
+      const numDots = Math.floor((dotsEndX - dotsStartX) / singleDotWidth);
+      const dotStr = '. '.repeat(Math.max(0, numDots));
+      doc.text(dotStr, dotsStartX, y);
+    }
+  };
+
+  // Page 2: Prologue + Parts I through V
+  doc.setPage(2);
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  let tocY = 28;
+  doc.setFont('times', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(139, 90, 43);
+  doc.text('MANUSCRIPT INDEX', pageWidth / 2, tocY, { align: 'center' });
+  tocY += 8;
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(20);
+  doc.setTextColor(26, 26, 26);
+  doc.text('TABLE OF CONTENTS', pageWidth / 2, tocY, { align: 'center' });
+  tocY += 14;
+
+  drawTocItem(`PROLOGUE: ${PROLOGUE_DATA.title}`, chapterStartPages['PROLOGUE'] || 4, tocY, true, 0);
+  tocY += 8;
+
+  for (let p = 0; p < 5; p++) {
+    const part = PARTS_DATA[p];
+    drawTocItem(`${part.partNumber.toUpperCase()}: ${part.title.toUpperCase()}`, partStartPages[part.partNumber] || (p + 1), tocY, false, 0, true);
+    tocY += 5.5;
+
+    part.chapters.forEach((ch) => {
+      drawTocItem(`Chapter ${ch.number}: ${ch.title}`, chapterStartPages[ch.number] || ch.number, tocY, false, 4);
+      tocY += 5.2;
+    });
+    tocY += 3;
+  }
+  drawPageFooter(2);
+
+  // Page 3: Parts VI through X + Epilogue
+  doc.setPage(3);
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  let tocY2 = 28;
+  doc.setFont('times', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(139, 90, 43);
+  doc.text('MANUSCRIPT INDEX (CONTINUED)', pageWidth / 2, tocY2, { align: 'center' });
+  tocY2 += 16;
+
+  for (let p = 5; p < PARTS_DATA.length; p++) {
+    const part = PARTS_DATA[p];
+    drawTocItem(`${part.partNumber.toUpperCase()}: ${part.title.toUpperCase()}`, partStartPages[part.partNumber] || (p + 1), tocY2, false, 0, true);
+    tocY2 += 5.2;
+
+    part.chapters.forEach((ch) => {
+      drawTocItem(`Chapter ${ch.number}: ${ch.title}`, chapterStartPages[ch.number] || ch.number, tocY2, false, 4);
+      tocY2 += 4.8;
+    });
+    tocY2 += 2.5;
+  }
+
+  drawTocItem(`EPILOGUE: ${EPILOGUE_DATA.title}`, chapterStartPages['EPILOGUE'] || 195, tocY2 + 2, true, 0);
+  drawPageFooter(3);
+
+  // 8. SAVE & DOWNLOAD FILE
   if (onProgress) onProgress('Triggering download...');
   doc.save('why-is-there-something-instead-of-nothing.pdf');
 }

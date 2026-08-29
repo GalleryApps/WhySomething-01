@@ -7,7 +7,7 @@
     --accent-bronze: #8B5A2B;
     --accent-navy: #2C3E50;
     --callout-bg: #F6F5F2;
-    --art-bg: #0A0A0A;
+    --art-bg: #000000;
     --art-text: #FFFFFF;
     --gold-accent: #D4AF37;
   }
@@ -17,6 +17,8 @@
     color: #1A1A1A;
     font-family: 'Merriweather', Georgia, serif;
     scroll-behavior: smooth;
+    margin: 0;
+    padding: 0;
   }
 
   body {
@@ -31,6 +33,34 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
+}
+
+/* Metallic Gold Gradient Lettering & Accents */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #FFF6D6 0%, #F5DE98 25%, #D4AF37 50%, #B8860B 75%, #FBF0B9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #D4AF37;
+  display: inline-block;
+}
+
+.gold-gradient-subtle {
+  background: linear-gradient(135deg, #FAF0CA 0%, #D4AF37 45%, #AA771C 80%, #F3E5AB 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #D4AF37;
+  display: inline-block;
+}
+
+.gold-gradient-champagne {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F6EDD9 35%, #D4AF37 70%, #E8D399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #E8D399;
+  display: inline-block;
 }
 
 /* Typography Specific Classes */
@@ -126,30 +156,26 @@ p {
   font-weight: bold;
 }
 
-/* Distinct Ancient Echoes & Thought Experiment Callouts */
+/* Distinct Ancient Echoes, Central Questions & Magazine Elements */
+.magazine-callout,
 .callout-box-distinct {
-  margin: 2.5rem 0;
-  padding: 1.8rem 2rem;
-  border-left: 3px solid #8B5A2B;
-  background-color: #F6F5F2;
+  margin: 3rem 0;
+  padding: 2rem 1.5rem;
+  background-color: transparent;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
-.callout-box-distinct .callout-header-label {
-  font-family: 'Trajan Pro', 'Trajan', 'Cinzel', 'Times New Roman', serif;
-  font-size: 16px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #8B5A2B;
-  margin-bottom: 0.6rem;
-  display: block;
-  font-weight: bold;
+.magazine-callout p {
+  text-align: center;
+  hyphens: none;
 }
+
 
 /* Dedicated Sacred Geometry Chapter Art Pages */
 .art-page-section {
   position: relative;
-  background-color: #0A0A0A !important;
+  background-color: #000000 !important;
   color: #FFFFFF !important;
   min-height: 100vh;
   display: flex;
@@ -220,23 +246,10 @@ p {
   display: block;
 }
 
-/* Print Optimization */
+/* Print Optimization - Zero Margin @page for Edge-to-Edge Black Bleed */
 @page {
   size: A4 portrait;
-  margin: 1.5cm 2cm;
-
-  @bottom-center {
-    content: "— " counter(page) " —";
-    font-family: 'Merriweather', serif;
-    font-size: 9pt;
-    color: #666666;
-  }
-}
-
-@page :first {
-  @bottom-center {
-    content: "";
-  }
+  margin: 0 !important;
 }
 
 @media print {
@@ -248,9 +261,13 @@ p {
     color-adjust: exact !important;
   }
 
+  html,
   body {
-    background-color: #FFFFFF !important;
-    color: #1A1A1A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #000000 !important;
+    width: 100% !important;
+    overflow: visible !important;
   }
 
   .print\\:hidden,
@@ -258,24 +275,54 @@ p {
     display: none !important;
   }
 
+  /* Full Bleed Black Pages (Cover, Chapter Art Spreads, Back Colophon) */
   .art-page-section,
   .title-page-section,
+  .back-colophon {
+    page-break-before: always !important;
+    page-break-after: always !important;
+    break-before: page !important;
+    break-after: page !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 3rem 2.5rem !important;
+    box-sizing: border-box !important;
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* White Narrative Pages with Inner Margins */
+  .toc-page,
+  .chapter-content-section {
+    page-break-before: always !important;
+    break-before: page !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-height: 100vh !important;
+    box-sizing: border-box !important;
+    background-color: #FFFFFF !important;
+    color: #1A1A1A !important;
+    padding: 2.5cm 2.2cm !important;
+    margin: 0 !important;
+  }
+
   .part-divider-section {
     page-break-before: always !important;
     page-break-after: always !important;
     break-before: page !important;
     break-after: page !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
     height: 100vh !important;
     min-height: 100vh !important;
     box-sizing: border-box !important;
-    background-color: #0A0A0A !important;
-    color: #FFFFFF !important;
-  }
-
-  .chapter-content-section {
-    page-break-before: always !important;
-    break-before: page !important;
     background-color: #FFFFFF !important;
+    color: #1A1A1A !important;
+    padding: 3cm 2.2cm !important;
+    margin: 0 !important;
   }
 
   .callout-box-distinct,
@@ -287,5 +334,13 @@ p {
   h1, h2, h3, h4 {
     break-after: avoid !important;
     page-break-after: avoid !important;
+  }
+
+  /* Ensure Gold Gradient letters render with high-contrast rich gold on print */
+  .gold-gradient-text,
+  .gold-gradient-subtle,
+  .gold-gradient-champagne {
+    -webkit-text-fill-color: initial !important;
+    color: #D4AF37 !important;
   }
 }
